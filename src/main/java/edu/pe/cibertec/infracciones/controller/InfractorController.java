@@ -36,4 +36,15 @@ public class InfractorController {
         infractorService.asignarVehiculo(infractorId, vehiculoId);
         return ResponseEntity.ok().build();
     }
+
+    @GetMapping("/{infractorId}/calcularDeuda")
+    public ResponseEntity<Double> calcularDeuda(@PathVariable Long infractorId){
+        return ResponseEntity.ok(infractorService.calcularDeuda(infractorId));
+    }
+
+    @PostMapping("/{infractorId}/vehiculos/{vehiculoId}/desasignar")
+    public ResponseEntity<Void> desasignarVehiculo(@PathVariable Long infractorId, @PathVariable Long vehiculoId){
+        infractorService.desasignarVehiculo(infractorId, vehiculoId);
+        return ResponseEntity.ok().build();
+    }
 }

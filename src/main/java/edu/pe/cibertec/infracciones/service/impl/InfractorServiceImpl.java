@@ -4,9 +4,12 @@ import edu.pe.cibertec.infracciones.dto.InfractorRequestDTO;
 import edu.pe.cibertec.infracciones.dto.InfractorResponseDTO;
 import edu.pe.cibertec.infracciones.exception.InfractorNotFoundException;
 import edu.pe.cibertec.infracciones.exception.VehiculoNotFoundException;
+import edu.pe.cibertec.infracciones.model.EstadoMulta;
 import edu.pe.cibertec.infracciones.model.Infractor;
+import edu.pe.cibertec.infracciones.model.Multa;
 import edu.pe.cibertec.infracciones.model.Vehiculo;
 import edu.pe.cibertec.infracciones.repository.InfractorRepository;
+import edu.pe.cibertec.infracciones.repository.MultaRepository;
 import edu.pe.cibertec.infracciones.repository.VehiculoRepository;
 import edu.pe.cibertec.infracciones.service.IInfractorService;
 import lombok.RequiredArgsConstructor;
@@ -19,6 +22,7 @@ public class InfractorServiceImpl implements IInfractorService {
 
     private final InfractorRepository infractorRepository;
     private final VehiculoRepository vehiculoRepository;
+    private final MultaRepository multaRepository;
 
     @Override
     public InfractorResponseDTO registrarInfractor(InfractorRequestDTO dto) {
@@ -53,6 +57,29 @@ public class InfractorServiceImpl implements IInfractorService {
         Vehiculo vehiculo = vehiculoRepository.findById(vehiculoId)
                 .orElseThrow(() -> new VehiculoNotFoundException(vehiculoId));
         infractor.getVehiculos().add(vehiculo);
+        infractorRepository.save(infractor);
+    }
+
+    @Override
+    public double calcularDeuda(Long id) {
+        double total = 0;
+        for (Multa multa : multaRepository.findByInfractor_IdAndEstado(id, EstadoMulta.PENDIENTE)) {
+            total += multa.getMonto();
+        }
+        for (Multa multa : multaRepository.findByInfractor_IdAndEstado(id, EstadoMulta.VENCIDA)) {
+            total += multa.getMonto() * 1.15;
+        }
+        return total;
+    }
+
+    @Override
+    public void desasignarVehiculo(Long infractorId, Long vehiculoId) {
+        int multasCantidad = multaRepository.findByInfractor_IdAndEstado(infractorId, EstadoMulta.VENCIDA).size() + multaRepository.findByInfractor_IdAndEstado(infractorId, EstadoMulta.PENDIENTE).size();
+
+        if(multasCantidad > 0) return;
+        Infractor infractor = infractorRepository.findById(infractorId).orElseThrow();
+        Vehiculo vehiculo = vehiculoRepository.findById(vehiculoId).orElseThrow();
+        infractor.getVehiculos().remove(vehiculo);
         infractorRepository.save(infractor);
     }
 

@@ -35,4 +35,10 @@ public class MultaController {
     public ResponseEntity<List<MultaResponseDTO>> obtenerPorVehiculo(@PathVariable Long vehiculoId) {
         return ResponseEntity.ok(multaService.obtenerMultasPorVehiculo(vehiculoId));
     }
+
+    @PostMapping("/transferirMulta/{multaId}/{infractorId}")
+    public ResponseEntity<Void> transferirMulta(@PathVariable Long multaId, @PathVariable Long infractorBId){
+        multaService.transferirMulta(multaId, infractorBId);
+        return ResponseEntity.ok().build();
+    }
 }

@@ -95,6 +95,34 @@ public class MultaServiceImpl implements IMultaService {
                 .toList();
     }
 
+    @Override
+    public List<MultaResponseDTO> obtenerMultasPorInfractorYEstado(Long infractorId, EstadoMulta estado) {
+        return multaRepository.findByInfractor_IdAndEstado(infractorId, estado)
+                .stream()
+                .map(this::mapToResponse)
+                .toList();
+    }
+
+    @Override
+    public boolean existeMultaPorCodigo(String codigo) {
+        return multaRepository.existsByCodigo(codigo);
+    }
+
+    @Override
+    public void transferirMulta(Long multaId, Long infractorId) {
+        Infractor infractorB = infractorRepository.findById(infractorId).orElseThrow();
+        if(infractorB.isBloqueado()) throw new InfractorBloqueadoException(infractorId);
+
+        Multa multa = multaRepository.findById(multaId).orElseThrow();
+        if(multa.getEstado() != EstadoMulta.PENDIENTE) return;
+
+        Vehiculo vehiculo = vehiculoRepository.findById(multa.getVehiculo().getId()).orElseThrow();
+        if(!infractorB.getVehiculos().contains(vehiculo)) return;
+
+        multa.setInfractor(infractorB);
+        multaRepository.save(multa);
+    }
+
     private MultaResponseDTO mapToResponse(Multa multa) {
         MultaResponseDTO dto = new MultaResponseDTO();
         dto.setId(multa.getId());

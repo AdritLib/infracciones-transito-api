@@ -9,5 +9,4 @@ class InfraccionesApplicationTests {
 	@Test
 	void contextLoads() {
 	}
-
 }
